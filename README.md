@@ -1,12 +1,12 @@
 # Quality Record Bench
 
-A small independent benchmark for evidence-based quality-document review by AI systems. It is an original portfolio project by Kalif Shear.
+A small benchmark that tests whether AI systems can review quality documents and cite the evidence for each defect. Kalif Shear built it as an original portfolio project.
 
-A reviewer reads fictional records, decides whether to return the package for correction, and identifies each defect with a specific supporting record. Cases cover batch-record version and reviewer independence, QC summary reconciliation, and deviation closure evidence. QA practice inspired the setting. All rules and records were created for this benchmark. The work evaluates documentary reasoning and does not involve biological procedures or real release decisions.
+A reviewer reads fictional records and decides whether to return each package for correction. It then cites the record behind each defect. Cases cover batch-record revisions and reviewer independence, QC summary reconciliation and deviation closure. QA practice inspired the setting. Every rule and record is original to this benchmark. The cases involve no biological procedures or real release decisions.
 
 ## Quick start
 
-Requires Python 3.10+ and Docker. Use a fresh destination for each run.
+Requires Python 3.10+ and Docker. Use a new destination for each run.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -16,16 +16,18 @@ docker build --target verifier -t quality-record-bench:verifier .
 ./run-container.sh show runs/demo
 ```
 
-The evidence ends up in `runs/demo/solver/cases.json`, with the rules and format in `runs/demo/solver/instructions.txt`. Give only those two files to the system being evaluated. Save its JSON output to `runs/demo/submission.json`, then run:
+The generator writes the case records to `runs/demo/solver/cases.json` and the rules and response format to `runs/demo/solver/instructions.txt`. Give only those two files to the system under test. Save its JSON output to `runs/demo/submission.json`, then run:
 
 ```sh
 ./run-container.sh grade runs/demo
 ```
 
-Seed 34 is a public practice seed. For an evaluation, choose an undisclosed seed, generate a fresh case set, and keep the key outside solver assets. Use the case-set digest in the scoring output to identify the run. The public reference and generator support independent inspection. An evaluator must use an isolated execution environment and never give an evaluated system access to the source repository, grading key, validator container, or holdout results.
+Seed 34 is the public practice seed. For an evaluation, generate a new case set from an undisclosed seed. The generator refuses a key path inside the solver directory. The case-set digest in the grader output identifies the run. Run the system under test in an isolated environment with no access to this repository, the grading key, the grader container or past results. A read-only sandbox still allows file reads, so it cannot keep the key private on its own.
 
 ## What is scored
 
-A case earns one exact match when the decision and complete set of defect-code and evidence-ID pairs agree with the reference. Finding order does not matter. A matching decision by itself contributes only to the separate decision metric. Unsupported guesses or off-subject citations lose exact credit. Omitted cases earn zero, and invalid submissions are reported as invalid. The scorer interprets response data as JSON.
+A case is an exact match when the decision and the full set of defect-code and evidence-ID pairs agree with the key. Finding order does not matter. A correct decision with wrong findings counts only toward the separate decision score. Unsupported or off-subject findings lose exact credit. A case the submission leaves out scores zero. The grader parses the submission as JSON and never runs it.
 
-See [the technical report](REPORT.md) for the design, comparisons, pilot protocol, and limitations.
+The grader rejects a submission with duplicate case IDs, duplicate findings, duplicate JSON keys or more than 256 KB. One malformed review makes the whole submission invalid.
+
+See [the pilot report](REPORT.md) for the design, controls, pilot protocol and limits.
